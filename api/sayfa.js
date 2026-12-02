@@ -3,7 +3,8 @@
 // JSON-LD ve arama motorlarının okuyacağı düz HTML içeriği sayfaya yerleştirir.
 // Vue uygulaması açılınca #app içeriğini kendi arayüzüyle değiştirir; ziyaretçi farkı görmez.
 // vercel.json'daki rewrite'lar bu fonksiyona yönlendirir.
-import { SITE, MARKA, esc, duzMetin, tl, veriGetir, ozellikMetni } from './_seo.js';
+import { SITE, MARKA, esc, duzMetin, tl, veriGetir } from './_seo.js';
+import { urunBaslik, urunAciklama } from '../src/lib/seoMetin.js';
 
 let sablon = null, sablonZamani = 0;
 async function sablonGetir(host) {
@@ -15,7 +16,6 @@ async function sablonGetir(host) {
 }
 
 const voltaAdi = (ad) => (/^volta\b/i.test(ad) ? ad : `Volta ${ad}`);
-const kirp = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 
 function breadcrumb(items) {
   return {
@@ -89,9 +89,8 @@ async function sayfaHazirla(p, slug) {
     const m = motors.find((x) => x.url === slug) || motors.find((x) => x.slug === slug);
     if (!m) return null;
     const ad = voltaAdi(m.name);
-    const ozl = ozellikMetni(m);
     const metin = duzMetin(m.description);
-    const aciklama = kirp(`${ad} fiyatı ${tl(m.price)} TL (vergiler dahil)${ozl ? '. ' + ozl : ''}. 6 taksit, Volta garantisi. Büyükçekmece Beykent mağazamızda inceleyin.`, 300);
+    const aciklama = urunAciklama(m, m.in_stock);
     const yol = `/motor/${m.url}`;
     const benzer = motors.filter((x) => x.category === m.category && x.id !== m.id).slice(0, 6);
     let govde = `<p>${esc(m.kategori)}</p><p><strong>${tl(m.price)} TL</strong> (vergiler dahil) · ${m.in_stock ? 'Stokta' : 'Şu an stokta yok'} · Kredi kartına vade farksız 6 taksit</p>`;
@@ -114,7 +113,7 @@ async function sayfaHazirla(p, slug) {
       },
     };
     return {
-      baslik: `${ad} Fiyatı ve Özellikleri | Volta Büyükçekmece`,
+      baslik: urunBaslik(m),
       aciklama, yol, h1: ad, govde, resim: m.images[0],
       urunLd: urun,
       ld: [breadcrumb([['Ana sayfa', '/'], ['Modeller', '/katalog'], [ad, yol]])],

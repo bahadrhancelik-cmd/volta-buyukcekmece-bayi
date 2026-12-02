@@ -39,8 +39,9 @@
           <button class="ms-geri" @click="geri">← Cevabı değiştir</button>
           <button class="ms-geri" @click="sifirla">Baştan başla</button>
         </div>
-        <h2 id="ms-baslik" class="ms-baslik">{{ !oneriler.length ? 'Tam uyan model bulamadık' : sonuc.butceUstu ? 'Bütçenize en yakın modeller' : 'Size en yakın modeller' }}</h2>
+        <h2 id="ms-baslik" class="ms-baslik">{{ !oneriler.length ? 'Tam uyan model bulamadık' : sonuc.butceUstu ? 'Bütçenize en yakın modeller' : sonuc.butceAlti ? 'Bütçenizin altında uygun modeller' : 'Size en yakın modeller' }}</h2>
         <p class="ms-alt" v-if="sonuc.butceUstu">Bu bütçede uygun model yok; fiyatı en yakın olanları gösteriyoruz. Taksitle aylık tutar düşer.</p>
+        <p class="ms-alt" v-else-if="sonuc.butceAlti">Seçtiğiniz fiyat aralığında model yok; bütçenizi aşmayan, size en yakın modelleri gösteriyoruz.</p>
         <p class="ms-alt" v-else-if="oneriler.length">Fiyatlara vergiler dahildir. Mağazamızda hepsini detaylı inceleyebilirsiniz.</p>
         <p class="ms-alt" v-else>Bütçenizi biraz esnetirseniz ya da WhatsApp'tan yazarsanız size uygun seçeneği birlikte bulalım.</p>
 
@@ -50,7 +51,8 @@
             :to="`/motor/${o.m.url}`" class="ms-oneri"
             @click="trackEvent('clickQuizResult')"
           >
-            <span v-if="i === 0" class="ms-rozet">En uygun</span>
+            <span v-if="o.altinda" class="ms-rozet alt">Bütçenizin altında</span>
+            <span v-else-if="i === 0 && !sonuc.butceUstu" class="ms-rozet">En uygun</span>
             <MotoImage :motor="o.m" className="ms-gorsel" />
             <div class="ms-oneri-govde">
               <div class="ms-tur">{{ TUR_ADI[o.tur] }}</div>
@@ -224,7 +226,11 @@ const sonuc = computed(() => {
   if (!bitti.value) return { liste: [], butceUstu: false };
   const butce = (BUTCE[cevap.kullanim] || []).find((b) => b.d === cevap.butce) || { min: 0, max: Infinity };
   const liste = hesapla(butce);
-  if (liste.length) return { liste, butceUstu: false };
+  if (liste.length) {
+    const altinda = liste.every((o) => o.altinda);
+    // Aralıkta hiç model yoksa puana göre kalır; rozet "Bütçenizin altında" olur
+    return { liste, butceUstu: false, butceAlti: altinda };
+  }
   // Bütçeye uyan yoksa bütçenin en az aşıldığı modeller (ör. 35 bine kadar benzinli)
   const yakin = hesapla({ min: 0, max: Infinity }).sort((a, b) => a.m.price - b.m.price).slice(0, 3);
   return { liste: yakin, butceUstu: yakin.length > 0 };
@@ -266,9 +272,9 @@ function hesapla(butce) {
     }
 
     if (m.inStock) puan += 3;
-    adaylar.push({ m, tur, puan, neden: neden(m, tur, { hiz, mz, yk }) });
+    adaylar.push({ m, tur, puan, altinda: m.price < butce.min, neden: neden(m, tur, { hiz, mz, yk }) });
   }
-  adaylar.sort((a, b) => b.puan - a.puan || a.m.price - b.m.price);
+  adaylar.sort((a, b) => a.altinda - b.altinda || b.puan - a.puan || a.m.price - b.m.price);
   return adaylar.slice(0, 3);
 }
 
@@ -327,6 +333,7 @@ const waLink = computed(() => {
 }
 .ms-oneri:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .ms-rozet { position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--primary); color: #0a0a0a; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+.ms-rozet.alt { background: #fff; border: 1px solid #d6d3d1; }
 .ms-oneri :deep(.ms-gorsel) { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #f5f5f4; display: block; }
 .ms-oneri-govde { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .ms-tur { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #78716c; font-weight: 600; }

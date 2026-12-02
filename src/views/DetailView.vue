@@ -109,6 +109,7 @@
 </template>
 
 <script setup>
+import { urunBaslik, urunAciklama } from '../lib/seoMetin';
 import OzellikKartlari from '../components/OzellikKartlari.vue';
 import { taksitMetni, whatsappLink, urunWhatsappMetni, urunSSS } from '../lib/magaza';
 import { ref, computed, watch, watchEffect } from 'vue';
@@ -232,13 +233,9 @@ watchEffect(() => {
   const m = motor.value;
   if (!m) return;
   const catLabel = categoryStore.labelOf(m.category);
-  const adVolta = /^volta\b/i.test(m.name) ? m.name : `Volta ${m.name}`;
-  document.title = `${adVolta} Fiyatı ve Özellikleri | Volta Büyükçekmece`;
-  const specSummary = specsList.value
-    .map((s) => `${s.label} ${s.value}${s.unit ? ' ' + s.unit : ''}`)
-    .join(', ');
+  document.title = urunBaslik({ name: m.name, specs: specsList.value });
   const plainDesc = stripHtml(m.description);
-  const desc = `${m.name} — ${catLabel}${specSummary ? '. ' + specSummary : ''}${plainDesc ? '. ' + plainDesc.slice(0, 140) : ''} ${formatPrice(m.price)}`.replace(/\s+/g, ' ').trim();
+  const desc = urunAciklama({ name: m.name, price: m.price, specs: specsList.value }, m.inStock);
   let metaDesc = document.head.querySelector('meta[name="description"]');
   if (!metaDesc) {
     metaDesc = document.createElement('meta');
