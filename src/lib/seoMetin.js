@@ -5,7 +5,8 @@ const sp = (specs, re) => {
   if (!s || !s.value) return '';
   const deger = String(s.value).trim();
   const birim = String(s.unit || '').trim();
-  return birim && !deger.toLowerCase().includes(birim.toLowerCase()) ? `${deger} ${birim}` : deger;
+  const tam = birim && !deger.toLowerCase().includes(birim.toLowerCase()) ? `${deger} ${birim}` : deger;
+  return tam.replace(/km\s*\/\s*(h|sa)\b/gi, 'km/sa').replace(/\bkm\b/gi, 'km').replace(/\bsaat\b/gi, 'saat');
 };
 const tl = (n) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Number(n) || 0);
 
@@ -24,12 +25,14 @@ export function urunBaslik(m) {
 export function urunAciklama(m, stokta) {
   const ad = /^volta\b/i.test(m.name) ? m.name : `Volta ${m.name}`;
   const menzil = sp(m.specs, /menzil/i), hiz = sp(m.specs, /azami hız/i), sarj = sp(m.specs, /şarj süresi/i);
-  const parca = [
-    menzil && `menzil ${menzil}`, hiz && `azami hız ${hiz}`, sarj && `şarj ${sarj}`,
-  ].filter(Boolean).join(', ');
+  const parca = [menzil && `menzil ${menzil}`, hiz && `azami hız ${hiz}`, sarj && `şarj ${sarj}`].filter(Boolean);
   const bas = `${ad}: ${tl(m.price)} TL, kredi kartına vade farksız 6 taksit${stokta ? ', stokta' : ''}.`;
   const son = stokta ? " Beykent mağazamızda inceleyin." : ' Stoğa gelince haber verelim.';
-  const orta = parca ? ` ${parca.charAt(0).toLocaleUpperCase('tr-TR')}${parca.slice(1)}.` : '';
-  const tam = bas + orta + son;
-  return tam.length <= 160 ? tam : (bas + son);
+  // Sığdığı kadar teknik bilgi: önce menzil, sonra hız, sonra şarj.
+  for (let n = parca.length; n > 0; n--) {
+    const o = parca.slice(0, n).join(', ');
+    const tam = `${bas} ${o.charAt(0).toLocaleUpperCase('tr-TR')}${o.slice(1)}.${son}`;
+    if (tam.length <= 160) return tam;
+  }
+  return bas + son;
 }
