@@ -10,7 +10,7 @@ const routes = [
     name: 'home',
     component: () => import('./views/HomeView.vue'),
     meta: {
-      title: 'Volta Motor Büyükçekmece | Beykent Fabrika Satış Mağazası · Elektrikli Motosiklet',
+      title: 'Volta Motor Büyükçekmece Beylikdüzü | Fabrika Satış Mağazası',
       description: DEFAULT_DESC,
     },
   },
