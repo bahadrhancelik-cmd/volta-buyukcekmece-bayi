@@ -1,3 +1,4 @@
+import { trackPageView } from './lib/analytics';
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from './stores/motors';
 
@@ -123,8 +124,9 @@ router.beforeEach(async (to) => {
 });
 
 // SEO: per-route title, meta description, robots, canonical
-router.afterEach((to) => {
+router.afterEach((to, from) => {
   if (typeof document === 'undefined') return;
+  if (to.path !== from?.path || !from?.name) trackPageView();
 
   if (to.meta?.title) document.title = to.meta.title;
 

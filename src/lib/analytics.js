@@ -43,8 +43,8 @@ function gelisKaynagi() {
 }
 const KAYNAK = typeof window === 'undefined' ? '' : gelisKaynagi();
 
-function sayacaYaz(name) {
-  const o = SAYAC_OLAY[name];
+function sayacaYaz(name, ozel) {
+  const o = ozel || SAYAC_OLAY[name];
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
   if (!o || !url || !key) return;
@@ -66,6 +66,18 @@ function sayacaYaz(name) {
   } catch {
     // Sayaç arayüzü asla bozmamalı.
   }
+}
+
+// Çerezsiz sayfa sayacı (04.12.2026): her sayfa açılışı olay='sayfa' olarak yazılır.
+// Sitenin ilk açıldığı sayfa ayrinti='giris' (= bir ziyaret), site içi geçişler 'gezinme'.
+// Ziyaretçi tanınmaz; aynı kişinin ikinci ziyareti de ayrı sayılır.
+let ilkSayfa = true;
+export function trackPageView() {
+  if (typeof window === 'undefined') return;
+  if (/^\/(admin|panel)/.test(window.location.pathname)) return;
+  if (navigator.webdriver || /bot|crawl|spider|preview|headless/i.test(navigator.userAgent || '')) return;
+  sayacaYaz('sayfa', ['sayfa', ilkSayfa ? 'giris' : 'gezinme']);
+  ilkSayfa = false;
 }
 
 const OLAY_DONUSUM = {
