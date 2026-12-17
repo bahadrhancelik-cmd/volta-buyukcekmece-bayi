@@ -8,6 +8,8 @@ const SECICI = [
 ].join(',');
 
 export function belirmeBaslat() {
+  // 17.12.2026: kaydırırken kartlar soluk görünüyordu; belirme efekti kapatıldı.
+  return;
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.classList.add('belirme-acik');

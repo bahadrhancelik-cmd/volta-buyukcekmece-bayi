@@ -3029,7 +3029,7 @@ img { max-width: 100%; display: block; }
 .delivery-grid { display: flex; gap: 10px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
 .delivery-grid img { flex: 0 0 auto; scroll-snap-align: start; }
 .store-grid img, .delivery-grid img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; display: block; background: var(--surface-2); }
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .store-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .delivery-hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
@@ -3120,7 +3120,7 @@ img { max-width: 100%; display: block; }
 .vitrin-buyuk .vitrin-ad { font-size: 32px; }
 .vitrin-alt { font-size: 14px; opacity: .9; }
 .vitrin-incele { margin-top: 6px; font-size: 13px; font-weight: 700; color: #95C11F; }
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .vitrin-grid { grid-template-columns: 1fr; gap: 12px; }
   .vitrin-kart, .vitrin-kart.vitrin-buyuk { aspect-ratio: 16 / 10; }
   .vitrin-buyuk .vitrin-ad { font-size: 24px; }
@@ -3179,3 +3179,57 @@ img { max-width: 100%; display: block; }
 /* Katalogdan "Hangi model bana uygun?" testine bağlantı (18.11.2026) */
 .katalog-test { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--primary-dark); text-decoration: none; }
 .katalog-test:hover { text-decoration: underline; }
+
+/* =========================================================================
+   17.12.2026 kontrast düzenlemesi: site soluk duruyordu (beyaz zemin + gri ince yazı).
+   Gri yazılar koyulaştı, küçük yazılar büyüdü, koyu bölümler marka lacivertine (#14212D) döndü,
+   yorumlar koyu banda alındı, WhatsApp düğmesi okunur yeşil, telefonda üstte arama düğmesi.
+   ========================================================================= */
+:root { --muted: #57534e; --ink-3: #292524; --laci: #14212d; --yesil-koyu: #3f5a08; }
+body { color: #111; }
+.section-eyebrow { color: var(--yesil-koyu); font-weight: 700; font-size: 12.5px; }
+.section-title { font-weight: 700; }
+.moto-card-cat { font-size: 11.5px; font-weight: 600; color: #57534e; }
+.moto-card-specs { font-size: 13.5px; color: #44403c; }
+.moto-card-title { font-weight: 650; }
+.local-section p { color: #44403c; }
+
+/* Koyu bölümler: siyah yerine marka laciverti */
+.why-section { background: var(--laci); }
+
+/* Müşteri yorumları: tam genişlik lacivert bant */
+.reviews-section {
+  background: var(--laci);
+  box-shadow: 0 0 0 100vmax var(--laci);
+  clip-path: inset(0 -100vmax);
+  padding-top: 64px; padding-bottom: 56px; margin-top: 48px; margin-bottom: 48px;
+}
+.reviews-section .section-eyebrow { color: var(--primary-light); }
+.reviews-section .section-title { color: #fff; }
+.reviews-section .review-card { border-color: transparent; }
+.reviews-section .btn-ghost { color: #fff; border-color: rgba(255,255,255,0.45); background: transparent; }
+.reviews-section .btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* WhatsApp düğmesi: açık yeşil üstünde beyaz yazı okunmuyordu */
+.btn-whatsapp { background: #0e7a3e; border-color: #0e7a3e; color: #fff; font-weight: 700; }
+.btn-whatsapp:hover { background: #0b6332; border-color: #0b6332; color: #fff; }
+
+/* Taksit etiketi ve açıklamalar */
+.moto-card-taksit, .detail-taksit { color: #2f4206; font-weight: 600; }
+
+/* Üst menüde telefon numarası tabletde üç satıra bölünüyordu */
+.header-phone { white-space: nowrap; color: var(--ink); font-weight: 600; }
+
+/* Telefonda: numara yerine yuvarlak arama düğmesi */
+@media (max-width: 920px) {
+  .header-phone {
+    display: inline-flex; width: 42px; height: 42px; padding: 0; justify-content: center;
+    background: var(--laci); color: #fff; border-radius: 999px;
+  }
+  .header-phone span { display: none; }
+  .header-phone:hover { color: #fff; }
+}
+/* Dar telefonlarda logo sıkışmasın: arama simgesi gizlenir (katalog sayfasında arama var), arama düğmesi kalır */
+@media (max-width: 420px) {
+  .header-search { display: none; }
+}
