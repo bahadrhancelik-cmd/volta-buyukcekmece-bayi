@@ -11,10 +11,6 @@
       <div class="detail-grid">
         <div class="detail-image-side">
           <MotoCarousel :motor="motor" :photos="filteredPhotos" />
-          <div class="detail-image-tags" style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
-            <span v-if="motor.featured" class="featured-tag">Öne çıkan</span>
-            <span v-if="onSale" class="sale-tag">%{{ discountPercent }} indirim</span>
-          </div>
         </div>
 
         <div class="detail-info-side">
