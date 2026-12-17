@@ -36,6 +36,17 @@
             <div class="detail-taksit">veya <strong>{{ taksit }}</strong> · kredi kartına vade farksız taksit</div>
           </div>
 
+          <!-- 17.12.2026: stokta olmayan modelde aynı türden stoktaki en yakın fiyatlı modeller (ör. EV2/V1 → EV1 PRO) -->
+          <div v-if="!motor.inStock && alternatifler.length" class="alternatif-box">
+            <div class="alternatif-title">Hemen teslim alabileceğiniz benzer model</div>
+            <RouterLink v-for="a in alternatifler" :key="a.id" :to="`/motor/${a.url || a.slug}`" class="alternatif-satir" @click="trackEvent('clickAlternatifModel')">
+              <MotoImage :motor="a" className="alternatif-foto" />
+              <span class="alternatif-ad">{{ a.name }}</span>
+              <span class="alternatif-fiyat">{{ formatPrice(a.price) }}</span>
+              <span class="alternatif-stok">Stokta</span>
+            </RouterLink>
+          </div>
+
           <div v-if="!motor.inStock" class="notify-box">
             <template v-if="!notifyDone">
               <div class="notify-title">Stoğa gelince haber verelim</div>
@@ -120,6 +131,8 @@ import { formatPrice } from '../data/seed';
 import MotoCarousel from '../components/MotoCarousel.vue';
 import StockBadge from '../components/StockBadge.vue';
 import MotoCard from '../components/MotoCard.vue';
+import MotoImage from '../components/MotoImage.vue';
+import { modelTuru } from '../lib/modelTur';
 import RecentlyViewed from '../components/RecentlyViewed.vue';
 import KarsilastirmaTablosu from '../components/KarsilastirmaTablosu.vue';
 import { useRecentStore } from '../stores/recent';
@@ -140,6 +153,18 @@ const related = computed(() => {
   return store.motors
     .filter((m) => m.category === motor.value.category && m.id !== motor.value.id)
     .slice(0, 3);
+});
+
+// Stokta olmayan modelde: aynı türden, stokta ve fiyatı en yakın 2 model.
+const alternatifler = computed(() => {
+  const m = motor.value;
+  if (!m || m.inStock) return [];
+  const tur = modelTuru(m);
+  const p = Number(m.price) || 0;
+  return store.motors
+    .filter((x) => x.id !== m.id && x.inStock && Number(x.price) > 0 && modelTuru(x) === tur)
+    .sort((a, b) => Math.abs(Number(a.price) - p) - Math.abs(Number(b.price) - p))
+    .slice(0, 2);
 });
 
 // Üstü çizili fiyat = Volta tavsiye fiyatı (uygulamadan otomatik gelir).

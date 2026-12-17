@@ -2905,6 +2905,16 @@ img { max-width: 100%; display: block; }
 .notify-error { grid-column: 1 / -1; color: #b91c1c; font-size: 13px; }
 .notify-ok { font-weight: 600; color: var(--primary-dark); }
 @media (max-width: 520px) { .notify-form { grid-template-columns: 1fr; } }
+.alternatif-box { margin: 20px 0 8px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); }
+.alternatif-title { font-weight: 700; font-size: 15px; color: #14212d; margin-bottom: 8px; }
+.alternatif-satir { display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-2); text-decoration: none; color: inherit; }
+.alternatif-satir:first-of-type { border-top: 0; }
+.alternatif-satir:hover .alternatif-ad { text-decoration: underline; }
+.alternatif-foto { width: 64px; height: 48px; border-radius: 6px; }
+.alternatif-ad { font-weight: 600; font-size: 14.5px; }
+.alternatif-fiyat { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy, #14212d); }
+.alternatif-stok { font-size: 12px; font-weight: 600; color: #fff; background: #95C11F; padding: 3px 8px; border-radius: 999px; }
+@media (max-width: 520px) { .alternatif-satir { grid-template-columns: 56px 1fr auto; } .alternatif-stok { display: none; } }
 
 /* =========================================================================
    10.11.2026 görünüm düzenlemesi: daktilo (mono) yazı kaldırıldı, ölçüler dengelendi

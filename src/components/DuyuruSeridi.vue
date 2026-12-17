@@ -18,5 +18,6 @@ const MADDELER = [
   'Tüm ürünler 2 yıl Volta garantili',
   'Orijinal Volta yedek parça',
   'Volta Fabrika Satış Mağazası · Beykent',
+  "WhatsApp'tan yazın: 0533 304 93 11",
 ];
 </script>
