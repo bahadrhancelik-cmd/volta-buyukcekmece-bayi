@@ -9,7 +9,7 @@ export const BEKLEYEN = ['EV1 PRO Elektrikli Araç'];
 // İlçe merkezlerinden mağazaya yaklaşık karayolu uzaklığı (km; OpenStreetMap rotası, 23.12.2026).
 export const ILCELER = [
   ['Beylikdüzü', 3], ['Esenyurt', 9], ['Avcılar', 13], ['Küçükçekmece', 17], ['Bahçelievler', 25],
-  ['Başakşehir', 27], ['Bağcılar', 27], ['Bakırköy', 28], ['Çatalca', 28], ['Zeytinburnu', 30],
+  ['Başakşehir', 27], ['Bağcılar', 27], ['Bakırköy', 28], ['Zeytinburnu', 30],
   ['Arnavutköy', 30], ['Silivri', 36],
 ];
 
@@ -24,7 +24,7 @@ export const ARAMA_SAYFALARI = {
     h1: 'İstanbul Avrupa Yakası Volta Motor Bayi',
     giris: [
       'Volta Motor Büyükçekmece Fabrika Satış Mağazası, İstanbul Avrupa yakasında Beykent\'te, Avrupa Caddesi No:83T adresindedir. Volta\'nın elektrikli motosiklet, elektrikli bisiklet, benzinli motosiklet, üç tekerlekli ve ticari modellerini satıyoruz.',
-      'Müşterilerimiz Büyükçekmece, Beylikdüzü ve Esenyurt başta olmak üzere Avcılar, Küçükçekmece, Bakırköy, Bağcılar, Başakşehir, Çatalca ve Silivri\'den geliyor. Hangi modelin mağazada olduğunu ve güncel fiyatını aşağıdaki listeden görebilirsiniz.',
+      'Müşterilerimiz Büyükçekmece, Beylikdüzü ve Esenyurt başta olmak üzere Avcılar, Küçükçekmece, Bakırköy, Bahçelievler, Bağcılar, Başakşehir ve Silivri\'den geliyor. Hangi modelin mağazada olduğunu ve güncel fiyatını aşağıdaki listeden görebilirsiniz.',
     ],
     ilceler: true,
     listeBaslik: 'Şu an mağazada stokta olan modeller',
