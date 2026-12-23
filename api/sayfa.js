@@ -4,6 +4,7 @@
 // Vue uygulaması açılınca #app içeriğini kendi arayüzüyle değiştirir; ziyaretçi farkı görmez.
 // vercel.json'daki rewrite'lar bu fonksiyona yönlendirir.
 import { SITE, MARKA, esc, duzMetin, tl, veriGetir } from './_seo.js';
+import { ARAMA_SAYFALARI, ILCELER, sayfaModelleri } from '../src/lib/aramaSayfalari.js';
 import { urunBaslik, urunAciklama } from '../src/lib/seoMetin.js';
 
 let sablon = null, sablonZamani = 0;
@@ -120,6 +121,29 @@ async function sayfaHazirla(p, slug) {
     };
   }
 
+  if (Object.hasOwn(ARAMA_SAYFALARI, p)) {
+    const s = ARAMA_SAYFALARI[p];
+    const { motors } = await veriGetir();
+    const liste = sayfaModelleri(s, motors.map((m) => ({ ...m, ad: m.name, kategoriKodu: m.category, stok: m.in_stock, fiyat: Number(m.price) })));
+    const ozet = (m) => m.specs.filter((x) => /menzil|azami hız|taşıma|motor hacmi/i.test(x.label)).map((x) => `${x.label.trim()} ${String(x.value).trim()}${x.unit ? ' ' + x.unit.trim() : ''}`).join(', ');
+    let govde = s.giris.map((x) => `<p>${esc(x)}</p>`).join('');
+    govde += `<h2>${esc(s.listeBaslik)}</h2><ul>` + liste.map((m) =>
+      `<li><a href="/motor/${esc(m.url)}">${esc(voltaAdi(m.name))}</a>: ${tl(m.price)} TL${m.stok ? ', stokta' : ' (stokta yok)'}${ozet(m) ? '. ' + esc(ozet(m)) : ''}</li>`).join('') + '</ul>';
+    if (s.ilceler) govde += '<h2>İlçenizden mağazamıza uzaklık</h2><p>İlçe merkezinden karayoluyla yaklaşık uzaklıklar:</p><ul>' + ILCELER.map(([a, k]) => `<li>${a}: ${k} km</li>`).join('') + '</ul>';
+    govde += '<h2>Sık sorulanlar</h2>' + s.sss.map(([q, c]) => `<h3>${esc(q)}</h3><p>${esc(c)}</p>`).join('');
+    govde += '<p>Pınartepe Mah. Avrupa Cd. No:83T, Beykent, Büyükçekmece / İstanbul. Telefon / WhatsApp: <a href="tel:+905333049311">0533 304 93 11</a></p>';
+    return {
+      baslik: s.baslik, aciklama: s.aciklama, yol: '/' + p, h1: s.h1, govde,
+      ld: [
+        breadcrumb([['Ana sayfa', '/'], [s.menu, '/' + p]]),
+        { '@context': 'https://schema.org', '@type': 'ItemList',
+          itemListElement: liste.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/motor/${m.url}`, name: voltaAdi(m.name) })) },
+        { '@context': 'https://schema.org', '@type': 'FAQPage',
+          mainEntity: s.sss.map(([q, c]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: c } })) },
+      ],
+    };
+  }
+
   const s = SABIT[p];
   if (!s) return null;
   let govde = s.govde;
@@ -154,7 +178,7 @@ function etiketDegistir(html, sayfa) {
   let ek = (sayfa.ld || []).map((o) => `<script type="application/ld+json">${json(o)}</script>`).join('');
   if (sayfa.urunLd) ek += `<script type="application/ld+json" data-detail-jsonld>${json(sayfa.urunLd)}</script>`;
   html = html.replace('</head>', `${ek}</head>`);
-  const icerik = `<main class="ssr-icerik"><nav><a href="/">Ana sayfa</a> · <a href="/katalog">Modeller</a> · <a href="/iletisim">İletişim</a></nav><h1>${esc(sayfa.h1)}</h1>${sayfa.govde}</main>`;
+  const icerik = `<main class="ssr-icerik"><nav><a href="/">Ana sayfa</a> · <a href="/katalog">Modeller</a> · <a href="/istanbul-volta-motor-bayi">İstanbul Avrupa yakası</a> · <a href="/iletisim">İletişim</a></nav><h1>${esc(sayfa.h1)}</h1>${sayfa.govde}</main>`;
   return html.replace(/<!--ssr-->[\s\S]*?<!--\/ssr-->/, `<!--ssr-->${icerik}<!--/ssr-->`);
 }
 

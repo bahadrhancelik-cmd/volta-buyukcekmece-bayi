@@ -1,6 +1,7 @@
 import { trackPageView } from './lib/analytics';
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from './stores/motors';
+import { ARAMA_SAYFALARI } from './lib/aramaSayfalari';
 
 const SITE_NAME = 'Volta Motor Büyükçekmece';
 const DEFAULT_DESC = 'Volta Motor Büyükçekmece Fabrika Satış Mağazası. Elektrikli scooter, motosiklet, ATV ve elektrikli bisiklet modelleri, güncel fiyatlar ve özellikler.';
@@ -24,6 +25,12 @@ const routes = [
       description: 'Tüm Volta Motor modelleri — elektrikli scooter, ATV, elektrikli bisiklet ve daha fazlası. Fiyat ve özelliklere göre filtreleyin.',
     },
   },
+  ...Object.entries(ARAMA_SAYFALARI).map(([yol, s]) => ({
+    path: `/${yol}`,
+    name: yol,
+    component: () => import('./views/AramaSayfasiView.vue'),
+    meta: { title: s.baslik, description: s.aciklama, arama: yol },
+  })),
   {
     path: '/motor/:slug',
     name: 'detail',

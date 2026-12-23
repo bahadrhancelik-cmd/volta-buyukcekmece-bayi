@@ -38,6 +38,10 @@
           <RouterLink to="/kvkk">KVKK Aydınlatma Metni</RouterLink>
           <button type="button" class="footer-cerez" @click="cerezTercihi">Çerez tercihleri</button>
         </div>
+        <div>
+          <h4>Volta modelleri</h4>
+          <RouterLink v-for="(s, yol) in ARAMA_SAYFALARI" :key="yol" :to="`/${yol}`">{{ s.menu }}</RouterLink>
+        </div>
         <div v-if="categoryStore.sorted.length">
           <h4>Kategoriler</h4>
           <RouterLink
@@ -67,6 +71,7 @@ function cerezTercihi() { window.dispatchEvent(new Event('cerez-tercihi-ac')); }
 import { computed } from 'vue';
 import { useSettingsStore, useCategoryStore } from '../stores/site';
 import { trackEvent } from '../lib/analytics';
+import { ARAMA_SAYFALARI } from '../lib/aramaSayfalari';
 
 const settingsStore = useSettingsStore();
 const categoryStore = useCategoryStore();

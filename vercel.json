@@ -6,6 +6,30 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/llms.txt",
+      "destination": "/api/llms"
+    },
+    {
+      "source": "/istanbul-volta-motor-bayi",
+      "destination": "/api/sayfa?p=istanbul-volta-motor-bayi"
+    },
+    {
+      "source": "/elektrikli-motosiklet",
+      "destination": "/api/sayfa?p=elektrikli-motosiklet"
+    },
+    {
+      "source": "/uc-tekerlekli-elektrikli-motosiklet",
+      "destination": "/api/sayfa?p=uc-tekerlekli-elektrikli-motosiklet"
+    },
+    {
+      "source": "/elektrikli-bisiklet",
+      "destination": "/api/sayfa?p=elektrikli-bisiklet"
+    },
+    {
+      "source": "/benzinli-motosiklet",
+      "destination": "/api/sayfa?p=benzinli-motosiklet"
+    },
+    {
       "source": "/katalog",
       "destination": "/api/sayfa?p=katalog"
     },
