@@ -92,18 +92,23 @@ const route = useRoute();
 const router = useRouter();
 const store = useMotorStore();
 const categoryStore = useCategoryStore();
-const filter = ref('all');
+// Seçili kategori adresten okunur: katalog açıkken üst menüden başka kategori seçilince liste de değişir.
+const filter = computed({
+  get: () => (typeof route.query.cat === 'string' && route.query.cat ? route.query.cat : 'all'),
+  set: (v) => { router.replace({ query: { ...route.query, cat: v === 'all' ? undefined : v, ara: undefined } }); },
+});
 const stockFilter = ref('all');
 const sort = ref('order');
 const layout = ref('grid');
 const q = ref(typeof route.query.q === 'string' ? route.query.q : '');
 const aramaKutusu = ref(null);
 
-onMounted(() => {
-  if (route.query.cat) filter.value = route.query.cat;
-  // Üst menüdeki büyüteçten gelindiyse arama kutusuna odaklan.
+// Üst menüdeki büyüteçten gelindiyse arama kutusuna odaklan (katalog zaten açıkken de).
+const aramayaOdaklan = () => {
   if (route.query.ara !== undefined) nextTick(() => aramaKutusu.value?.focus());
-});
+};
+onMounted(aramayaOdaklan);
+watch(() => route.query.ara, aramayaOdaklan);
 
 // Türkçe büyük/küçük harf ve şapka farkını yok say ("çocuk" = "COCUK").
 function sade(t) {
@@ -113,7 +118,10 @@ function sade(t) {
 const kategoriAdi = computed(() => Object.fromEntries(categoryStore.sorted.map((c) => [c.slug, c.label])));
 
 let aramaZamani;
+// Menüden kategori seçilince eski arama metni kalmasın, yoksa liste boş görünür.
+watch(() => route.query.q, (v) => { q.value = typeof v === 'string' ? v : ''; });
 watch(q, (v) => {
+  if (v === (route.query.q || '')) return;
   router.replace({ query: { ...route.query, q: v || undefined, ara: undefined } });
   clearTimeout(aramaZamani);
   if (v && v.trim().length >= 2) aramaZamani = setTimeout(() => trackSearch(v.trim()), 1200);
